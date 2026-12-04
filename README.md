@@ -5,31 +5,31 @@ Submission package for **OpenPhysics-Bench Problem 38 (`spherical-dynamo-onset`)
 ## Verified Submission Summary
 
 - **Submission artifact:** [`submission/flow.json`](submission/flow.json) (`format: "sphere-flow-v1"`)
-- **SHA-256 (`submission/flow.json`):** `bbbf8e46cc60dd1d9f934ae278ace9062d36f621576f673adc407a1d573174a3`
+- **SHA-256 (`submission/flow.json`):** `1916109d22490407411708163681433fa228af3deb18a64a939be50f7b35d8a8`
 - **Verification receipt:** [`check_output.json`](check_output.json)
-- **Spectral truncation:** `N = 12`, `L = 8`, azimuthal modes $m \le 4$ (1440 active / 1920 total toroidal+poloidal coefficients)
+- **Spectral truncation:** `N = 16`, `L = 16`, all azimuthal modes $m \le 16$ (9216 toroidal+poloidal coefficients)
 - **Evaluated magnetic resolutions:** $(N_B=16, L_B=32)$ and $(N_B=20, L_B=40)$
 - **Upstream OpenPhysics-Bench commit SHA:** `9874732f3a16e76baab16fe3891df479f0cc9353` (`OpenRSI-Foundation/openphysics-bench`)
 
 | Metric | Verified Value |
 | --- | --- |
-| `Rm_safe` | `62.11255182402417` |
-| `Rm_worst` | `62.11205182402417` |
-| `difference` ($\|R_m^{(16,32)} - R_m^{(20,40)}\|$) | `2.004578129088941e-05` |
+| `Rm_safe` | `62.03985849561612` |
+| `Rm_worst` | `62.03935849561612` |
+| `difference` ($\|R_m^{(16,32)} - R_m^{(20,40)}\|$) | `0.00017987148754627924` |
 | `numerical_allowance` | `0.0005` |
-| `score` | `29.935857538` |
-| `level` / `milestone` | `L1` |
+| `score` | `30.0` |
+| `level` / `milestone` | `L2` |
 | `valid` | `true` |
 | `solver_version` | `sphere-induction-1.0` |
 | `records_version` | `f0042fdec426` |
-| `elapsed_seconds` | `294.353624` |
+| `elapsed_seconds` | `251.236176` |
 
 ### Two-Resolution Checker Breakdown
 
 | Resolution $(N_B, L_B)$ | $R_m$ | Residual | Adjoint Residual | Eigenvalue Condition | Operator Actions | Growth Slope |
 | --- | --- | --- | --- | --- | --- | --- |
-| $(16, 32)$ | `62.11205182402417` | `1.1703716797967026e-08` | `3.3904602406474105e-11` | `1.500987178115442` | `154` | `0.2981686011594905` |
-| $(20, 40)$ | `62.11203177824288` | `5.357651994425024e-09` | `2.7371342243521782e-11` | `1.5009869899691248` | `114` | `0.2981693233790862` |
+| $(16, 32)$ | `62.039178624128574` | `1.9985681278346358e-09` | `2.3954242406839974e-11` | `1.5007605954304506` | `146` | `0.30008002050679544` |
+| $(20, 40)$ | `62.03935849561612` | `4.013744098761382e-08` | `1.579760530976468e-10` | `1.5007586800482202` | `98` | `0.30007668130472426` |
 
 ## Multi-Stage Optimization Progression
 
@@ -41,11 +41,12 @@ Starting from an axisymmetric $m=0$ search (`AxiSolver`) and Dudley–James-insp
 | Stage 3 (`flow_L1_62.65.json`) | $(8, 6)$ | `576 / 768` | `62.64829000505003` | `62.64779000505003` | `1.784274e-05` | `29.338768454` | `403a49894ef831e680b5c0f758347143e3c1911dae47257035457bb1de87406c` |
 | Stage 4 (`flow_L1_62.116.json`) | $(10, 7)$ | `1020 / 1260` | `62.11687847823734` | `62.11637847823734` | `2.593489e-05` | `29.93103541` | `fca05e7c29183683e30443de0d8373ec313e4344472babc9bff30338911faebb` |
 | Stage 5–6 (`flow_L1_62.113.json`) | $(12, 8)$ | `1440 / 1920` ($m \le 4$) | `62.11346602302519` | `62.11296602302519` | `2.309293e-05` | `29.934838648` | `1059007dabb9657ad648348d6f7b9cd1cc8b12cd9d178923b188f8c99a4121fd` |
-| **Stage 7 (`submission/flow.json`)** | **$(12, 8)$** | **`1440 / 1920` ($m \le 4$)** | **`62.11255182402417`** | **`62.11205182402417`** | **`2.004578e-05`** | **`29.935857538`** | **`bbbf8e46cc60dd1d9f934ae278ace9062d36f621576f673adc407a1d573174a3`** |
+| Stage 7 (`flow_L1_62.113.json`) | $(12, 8)$ | `1440 / 1920` ($m \le 4$) | `62.11255182402417` | `62.11205182402417` | `2.004578e-05` | `29.935857538` (`L1`) | `bbbf8e46cc60dd1d9f934ae278ace9062d36f621576f673adc407a1d573174a3` |
+| **Stage 8 (`submission/flow.json`)** | **$(16, 16)$** | **`9216 / 9216`** | **`62.03985849561612`** | **`62.03935849561612`** | **`1.798715e-04`** | **`30.0` (`L2`)** | **`1916109d22490407411708163681433fa228af3deb18a64a939be50f7b35d8a8`** |
 
 ## Repository Contents
 
-- `submission/flow.json`: Final verified velocity field (`N=12, L=8, m<=4`, `sphere-flow-v1`).
+- `submission/flow.json`: Final verified velocity field (`N=16, L=16`, `sphere-flow-v1`).
 - `check_output.json`: Exact JSON output from `check.py` for `submission/flow.json`.
 - `solver.py`: Spectral Bullard–Gellman spherical induction solver (`sphere-induction-1.0`).
 - `axi_solver.py`: Fast axisymmetric ($m=0$ velocity, $m_B=1$ magnetic) induction solver for Stage 1 seeding.
@@ -54,6 +55,7 @@ Starting from an axisymmetric $m=0$ search (`AxiSolver`) and Dudley–James-insp
 - `optimize_stage4.py`: Expansion to $(N=10, L=7)$ with complex-eigenvalue tracking.
 - `optimize_stage5.py`, `optimize_stage6_lbfgs.py`: Expansion and L-BFGS-B refinement at $(N=12, L=8, m \le 4)$.
 - `optimize_stage7_parallel.py`: Parallel multi-start / two-resolution adjoint L-BFGS-B polish to `Rm_safe = 62.11255182402417`.
+- `optimize_stage8_l2.py`: Parallel $(N=12, L=8)$ full-$m$ / flow-reversal dual search + $(N=16, L=16)$ spectral expansion to verified `L2` (`Rm_safe = 62.03985849561612`).
 - `test_dj_baseline.py`, `test_grad.py`: Dudley–James baseline and analytical adjoint-gradient verification scripts.
 - `requirements.txt`: Pinned Python dependencies (`numpy==2.4.6`, `scipy==1.17.1`).
 
