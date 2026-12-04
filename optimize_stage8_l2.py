@@ -8,6 +8,7 @@ for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUME
 import argparse
 import json
 import multiprocessing as mp
+import shutil
 import subprocess
 import sys
 import time
@@ -17,13 +18,21 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.sparse.linalg import LinearOperator, eigs
 
-WORK_DIR = Path("/tmp/p38-l2")
-sys.path.insert(0, str(WORK_DIR))
+REPO_DIR = Path(__file__).resolve().parent
+DEFAULT_WORK_DIR = REPO_DIR / "outputs" / "stage8_work"
+DEFAULT_CANDIDATES_DIR = REPO_DIR / "outputs" / "stage8_candidates"
+DEFAULT_START_FLOW = REPO_DIR / "checkpoints" / "flow_L1_62.11255.json"
+DEFAULT_CHECK_SCRIPT = REPO_DIR / "check.py"
+DEFAULT_OUT_FLOW = REPO_DIR / "outputs" / "stage8_flow.json"
+DEFAULT_OUT_CHECK = REPO_DIR / "outputs" / "stage8_check.json"
+
+sys.path.insert(0, str(REPO_DIR))
 from solver import GROWTH, Solver, V, embed  # noqa: E402
 
-BACKUP_DIR = Path.home() / "openphysics-submissions" / "p38-backup"
-CANDIDATES_DIR = BACKUP_DIR / "candidates"
-START_FLOW = BACKUP_DIR / "flow_L1_62.11255.json"
+WORK_DIR = DEFAULT_WORK_DIR
+CANDIDATES_DIR = DEFAULT_CANDIDATES_DIR
+START_FLOW = DEFAULT_START_FLOW
+CHECK_SCRIPT = DEFAULT_CHECK_SCRIPT
 SAVE_RM_THRESHOLD = 62.08
 
 
@@ -310,10 +319,11 @@ def make_branch_b_init(c_start, N_u, L_u, perturb_scale=1e-3, seed=20261204):
     return c_flat / np.linalg.norm(c_flat)
 
 
-def run_check_py(flow_path):
+def run_check_py(flow_path, check_script=None):
+    script = Path(check_script) if check_script is not None else CHECK_SCRIPT
     proc = subprocess.run(
-        ["python3", str(WORK_DIR / "check.py"), str(flow_path)],
-        cwd=str(WORK_DIR),
+        ["python3", str(script), str(flow_path)],
+        cwd=str(REPO_DIR),
         capture_output=True,
         text=True,
         check=True,
@@ -322,8 +332,16 @@ def run_check_py(flow_path):
 
 
 def main():
+    global WORK_DIR, CANDIDATES_DIR, START_FLOW, CHECK_SCRIPT
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true", help="Print config and exit without running")
+    parser.add_argument("--start-flow", type=Path, default=DEFAULT_START_FLOW)
+    parser.add_argument("--work-dir", type=Path, default=DEFAULT_WORK_DIR)
+    parser.add_argument("--candidates-dir", type=Path, default=DEFAULT_CANDIDATES_DIR)
+    parser.add_argument("--check-script", type=Path, default=DEFAULT_CHECK_SCRIPT)
+    parser.add_argument("--out-flow", type=Path, default=DEFAULT_OUT_FLOW)
+    parser.add_argument("--out-check", type=Path, default=DEFAULT_OUT_CHECK)
     parser.add_argument("--maxiter-ab", type=int, default=80)
     parser.add_argument("--maxiter-c", type=int, default=60)
     parser.add_argument("--nc", type=int, default=16)
@@ -331,17 +349,26 @@ def main():
     parser.add_argument("--reg-c", type=float, default=2e-4)
     args = parser.parse_args()
 
+    START_FLOW = args.start_flow
+    WORK_DIR = args.work_dir
+    CANDIDATES_DIR = args.candidates_dir
+    CHECK_SCRIPT = args.check_script
+
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     CANDIDATES_DIR.mkdir(parents=True, exist_ok=True)
+    args.out_flow.parent.mkdir(parents=True, exist_ok=True)
+    args.out_check.parent.mkdir(parents=True, exist_ok=True)
 
     c_start, N_s, L_s = load_flow_json(START_FLOW)
     print(f"Loaded warm start: {START_FLOW} (N={N_s}, L={L_s})", flush=True)
     print(
         f"Plan:\n"
         f"  Branch A: (N={N_s}, L={L_s}, all m<=L) on Solver(16, 24), maxiter={args.maxiter_ab}\n"
-        f"  Branch B: -u dual + 1e-3 m>4 perturbation (N={N_s}, L={L_s}) on Solver(16, 24), maxiter={args.maxiter_ab}\n"
+        f"  Branch B: sign-reversed (-u), perturbed (1e-3 in m>4) seed under same pseudo-vacuum BC (N={N_s}, L={L_s}) on Solver(16, 24), maxiter={args.maxiter_ab}\n"
         f"  Branch C: spectral expansion (N={args.nc}, L={args.lc}) on Solver(16, 24), reg={args.reg_c}, maxiter={args.maxiter_c}\n"
-        f"  Auto-save threshold: Rm_eval < {SAVE_RM_THRESHOLD} -> {CANDIDATES_DIR}",
+        f"  Work dir: {WORK_DIR}\n"
+        f"  Auto-save threshold: Rm_eval < {SAVE_RM_THRESHOLD} -> {CANDIDATES_DIR}\n"
+        f"  Outputs: flow -> {args.out_flow}, check -> {args.out_check} (via {CHECK_SCRIPT})",
         flush=True,
     )
     if args.dry_run:
@@ -426,9 +453,9 @@ def main():
     )
 
     print("\n=== Running Official check.py Verification on Best Candidate ===", flush=True)
-    check_res = run_check_py(overall_best["best_path"])
-    check_out_path = WORK_DIR / "check_best_l2.json"
-    with open(check_out_path, "w") as f:
+    shutil.copy2(overall_best["best_path"], args.out_flow)
+    check_res = run_check_py(args.out_flow, CHECK_SCRIPT)
+    with open(args.out_check, "w") as f:
         json.dump(check_res, f, indent=2)
     print(json.dumps(check_res, indent=2), flush=True)
 

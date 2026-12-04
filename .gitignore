@@ -4,3 +4,4 @@ __pycache__/
 checkpoints/
 /flow.json
 /stage1_axi.json
+outputs/

@@ -7,7 +7,8 @@ Submission package for **OpenPhysics-Bench Problem 38 (`spherical-dynamo-onset`)
 - **Submission artifact:** [`submission/flow.json`](submission/flow.json) (`format: "sphere-flow-v1"`)
 - **SHA-256 (`submission/flow.json`):** `1916109d22490407411708163681433fa228af3deb18a64a939be50f7b35d8a8`
 - **Verification receipt:** [`check_output.json`](check_output.json)
-- **Metric definition (`Rm_safe`):** Two-resolution benchmark value for stationary dynamo growth at `growth = 1e-5`, defined as `Rm_safe = Rm_worst + 0.0005`, where `Rm_worst = max(Rm(16,32), Rm(20,40))` and `0.0005` is the checker's numerical allowance. Previously verified at **L1** (`Rm_safe = 62.11255182402417`), now upgraded to **L2** (`Rm_safe = 62.03985849561612`, `score = 30.0`).
+- **Provenance & dated generation log:** [`provenance/MANIFEST.json`](provenance/MANIFEST.json) and [`provenance/generation_log.md`](provenance/generation_log.md)
+- **Result classification & metric definition (`Rm_safe`):** **L2 benchmark match at stationary growth rate `1e-5`** (`score = 30.0`, `level = "L2"`), defined as `Rm_safe = Rm_worst + 0.0005`, where `Rm_worst = max(Rm(16,32), Rm(20,40))` and `0.0005` is the checker's numerical allowance. This matches the `62.04` L2 benchmark target within the checker's two-resolution `(L, N) = (32, 16)` and `(40, 20)` framework and `0.0005` numerical allowance; no record improvement is claimed over higher-resolution literature values absent matched velocity/magnetic resolutions, enstrophy normalization, and growth criteria. Previously verified at **L1** (`Rm_safe = 62.11255182402417`), now verified at **L2** (`Rm_safe = 62.03985849561612`, `score = 30.0`).
 - **Spectral truncation:** `N = 16`, `L = 16`, all azimuthal modes $m \le 16$ (9216 toroidal+poloidal coefficients)
 - **Evaluated magnetic resolutions:** $(N_B=16, L_B=32)$ and $(N_B=20, L_B=40)$
 - **Upstream OpenPhysics-Bench commit SHA:** `9874732f3a16e76baab16fe3891df479f0cc9353` (`OpenRSI-Foundation/openphysics-bench`)
@@ -49,14 +50,14 @@ Starting from an axisymmetric $m=0$ search (`AxiSolver`) and Dudley–James-insp
 
 ### Stage-by-Stage Generation Record & External Inputs
 
-- **External inputs & source cutoff:** Zero external flow coefficient datasets or pre-trained weights were used. All velocity coefficients were generated from scratch inside the Bullard–Gellman spectral basis (`solver.py`, `axi_solver.py`) using analytical Dudley–James-inspired seeding and internal optimization, with `OpenRSI-Foundation/openphysics-bench` (`spherical-dynamo-onset`, commit `9874732f3a16e76baab16fe3891df479f0cc9353`, `records_version: f0042fdec426`) used solely for `check.py` verification (run Dec 3–4, 2026).
+- **External inputs & source cutoff:** Zero external flow coefficient datasets, pre-trained weights, or post-cutoff (November 7, 2026) literature/data sources were used. All velocity coefficients were generated from scratch inside the Bullard–Gellman spectral basis (`solver.py`, `axi_solver.py`) using an analytic Dudley–James-inspired axisymmetric seed and internal optimization, with `OpenRSI-Foundation/openphysics-bench` (`spherical-dynamo-onset`, commit `9874732f3a16e76baab16fe3891df479f0cc9353`, `records_version: f0042fdec426`) used solely for `check.py` verification (run Dec 3–4, 2026 UTC). Full dated UTC timestamps and SHA-256 hashes for every stage are recorded in [`provenance/MANIFEST.json`](provenance/MANIFEST.json) and [`provenance/generation_log.md`](provenance/generation_log.md).
 - **Stage 1–2 (`optimize_dynamo.py`):** Axisymmetric `m=0` search (`AxiSolver`) followed by 3D adjoint L-BFGS-B at `(8, 5)` -> `checkpoints/flow_L1_65.23.json`.
 - **Stage 3 (`optimize_stage3.py`):** Dipole-parity multi-start and `(8, 6)` refinement -> `checkpoints/flow_L1_62.65.json`.
 - **Stage 4 (`optimize_stage4.py`):** Expansion to `(10, 7)` with complex-eigenvalue tracking -> `checkpoints/flow_L1_62.116.json`.
 - **Stage 5 (`optimize_stage5.py`):** Powell optimization (`scipy.optimize.minimize(..., method="Powell")`) at `(N=10, L=7, m<=4)` on `(12, 18)` (with two `sigma=0.002` perturbations) followed by `(14, 22)` Powell polish.
 - **Stage 6 (`optimize_stage6_lbfgs.py`):** Spectral expansion from `(10, 7)` to `(N=12, L=8, m<=4)` with finite-difference L-BFGS-B (`eps=1e-6`) on `(12, 18)` and `(14, 22)` -> `checkpoints/flow_stage6_snapshot.json` / `checkpoints/flow_L1_62.113.json`.
 - **Stage 7 (`optimize_stage7_parallel.py`):** Parallel forward-difference L-BFGS-B continued from one starting flow (`flow.json`) across two search grids (`(12, 18)` and `(14, 22)`) -> `checkpoints/flow_L1_62.11255.json`.
-- **Stage 8 (`optimize_stage8_l2.py`):** Parallel adjoint-gradient L-BFGS-B (`Solver(16, 24)`) at `(12, 8)` unlocking all `m<=8` modes (Branch A: `checkpoints/cand_branchA_Rm62.050134_N12_L8.json`; Branch B: `-u` flow-reversal dual + `1e-3` `m>4` perturbation, `checkpoints/cand_branchB_Rm62.050150_N12_L8.json`), followed by Branch C spectral expansion to `(16, 16)` with L2 regularization (`reg=2e-4`) -> `checkpoints/cand_branchC_Rm62.039179_N16_L16.json`, exported to `submission/flow.json` and verified in `check_output.json` (`checkpoints/check_L2_best.json`).
+- **Stage 8 (`optimize_stage8_l2.py`):** Parallel adjoint-gradient L-BFGS-B (`Solver(16, 24)`) at `(12, 8)` unlocking all `m<=8` modes (Branch A: `checkpoints/cand_branchA_Rm62.050134_N12_L8.json`; Branch B: sign-reversed (`-u`), perturbed (`1e-3` in `m>4` modes) seed evaluated under the exact same pseudo-vacuum magnetic boundary condition ($\hat{\mathbf{r}}\times\mathbf{B}=\mathbf{0}$ at $r=1$) as Branch A, testing parity/sign-reversal symmetry of the induction operator rather than changing boundary conditions, `checkpoints/cand_branchB_Rm62.050150_N12_L8.json`), followed by Branch C spectral expansion to `(16, 16)` with L2 regularization (`reg=2e-4`) -> `checkpoints/cand_branchC_Rm62.039179_N16_L16.json`, verified in `check_output.json` (`checkpoints/check_L2_best.json`) and pinned in `submission/flow.json`.
 
 ## Repository Contents
 
@@ -71,7 +72,8 @@ Starting from an axisymmetric $m=0$ search (`AxiSolver`) and Dudley–James-insp
 - `optimize_stage5.py`: Powell optimization at `(10, 7, m <= 4)` across `(12, 18)` and `(14, 22)`.
 - `optimize_stage6_lbfgs.py`: Expansion from `(10, 7)` to `(12, 8, m <= 4)` with finite-difference L-BFGS-B.
 - `optimize_stage7_parallel.py`: Parallel forward-difference L-BFGS-B continued from one starting flow across two search grids (`(12, 18)` and `(14, 22)`).
-- `optimize_stage8_l2.py`: Parallel $(N=12, L=8)$ full-$m$ / flow-reversal dual search + $(N=16, L=16)$ spectral expansion to verified `L2` (`Rm_safe = 62.03985849561612`).
+- `optimize_stage8_l2.py`: Parallel $(N=12, L=8)$ full-$m$ / sign-reversed parity search + $(N=16, L=16)$ spectral expansion to verified `L2` benchmark match (`Rm_safe = 62.03985849561612`).
+- `provenance/MANIFEST.json`, `provenance/generation_log.md`: Dated UTC generation log, software/solver versions, source-cutoff declaration, and SHA-256 lineage from Stage 1–2 through `submission/flow.json`.
 - `test_dj_baseline.py`, `test_grad.py`: Dudley–James baseline and analytical adjoint-gradient verification scripts.
 - `requirements.txt`: Pinned Python dependencies (`numpy==2.4.6`, `scipy==1.17.1`), verified on **Python 3.12.3** (`>=3.12,<3.13`).
 
@@ -101,7 +103,35 @@ Quick schema validation against `check.py`:
 python3 -c "import sys; sys.path.insert(0, '/path/to/spherical-dynamo-onset/tests'); import check; c, N, L = check.parse('submission/flow.json'); print(N, L, len(c))"
 ```
 
-### 3. Stage the Checker, Run Optimization Stages, and Export `submission/flow.json`
+### Reproducing Stage 8 from the Included Stage 7 Checkpoint
+
+To reproduce Stage 8 directly from the included Stage 7 checkpoint (`checkpoints/flow_L1_62.11255.json`) using explicit in-tree paths without overwriting the pinned `submission/flow.json` artifact:
+
+```bash
+# Stage the official checker from OpenPhysics-Bench into the repository root
+cp /path/to/spherical-dynamo-onset/tests/check.py ./check.py
+
+# Run Stage 8 from the included Stage 7 checkpoint with explicit in-tree paths
+python3 optimize_stage8_l2.py \
+  --start-flow checkpoints/flow_L1_62.11255.json \
+  --work-dir outputs/stage8_work \
+  --candidates-dir outputs/stage8_candidates \
+  --check-script ./check.py \
+  --out-flow outputs/stage8_flow.json \
+  --out-check outputs/stage8_check.json
+
+# Verify parity against the pinned submission artifact and receipt without overwriting them
+sha256sum outputs/stage8_flow.json submission/flow.json
+python3 - <<'PY'
+import json
+with open("outputs/stage8_check.json") as f1, open("check_output.json") as f2:
+    a, b = json.load(f1), json.load(f2)
+print("New Rm_safe:", a["Rm_safe"], "Pinned Rm_safe:", b["Rm_safe"])
+print("Level/Score:", a["level"], a["score"], "vs", b["level"], b["score"])
+PY
+```
+
+### 3. Stage the Checker and Run Earlier Optimization Stages (Stages 5–7)
 
 Stages 5–8 expect `check.py` (from OpenPhysics-Bench `spherical-dynamo-onset/tests/check.py`) and the working `flow.json` in the repository root (with intermediate outputs saved under `checkpoints/`):
 
@@ -135,7 +165,7 @@ python3 check.py submission/flow.json > check_output.json
 1. **OpenPhysics-Bench / OpenRSI-Foundation (`spherical-dynamo-onset`):**
    - OpenRSI-Foundation, *OpenPhysics-Bench* (`spherical-dynamo-onset`, Problem 38), upstream commit `9874732f3a16e76baab16fe3891df479f0cc9353`, https://github.com/OpenRSI-Foundation/openphysics-bench and https://github.com/OpenRSI-Foundation/physics-commons.
    - Checker `solver_version`: `sphere-induction-1.0`; `records_version`: `f0042fdec426`.
-   - Built-in onset scoring milestones: L0/baseline (`Rm <= 80` for L1), L2 published record (`62.05`, `match_tol = 0.005`, `beat_margin = 0.010`, from Luo, Chen, Li & Jackson 2020 Table 1 `ns,T` transferred to pseudo-vacuum via flow-reversal spectral duality), and strong target (`55` for L4).
+   - Built-in onset scoring milestones: L0/baseline (`Rm <= 80` for L1), L2 benchmark target (`62.04` / `62.05` reference target from Luo, Chen, Li & Jackson 2020 Table 1 `ns,T`), and strong target (`55` for L4). Here `Rm_safe = 62.03985849561612` is reported as an **L2 benchmark match at stationary growth rate `1e-5`** within the benchmark's two-resolution `(L, N) = (32, 16)` and `(40, 20)` framework and `0.0005` numerical allowance, without claiming superiority over higher-resolution literature values at matched velocity/magnetic resolutions, enstrophy normalization, and growth criteria.
 2. **Bullard & Gellman (1954):**
    - E. C. Bullard & H. Gellman, "Homogeneous dynamos and terrestrial magnetism," *Phil. Trans. R. Soc. Lond. A* **247**, 213–278 (1954).
 3. **Kumar & Roberts (1975) and Dudley & James (1989):**
