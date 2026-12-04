@@ -1,0 +1,42 @@
+{
+  "Rm_safe": 62.03985849561612,
+  "Rm_worst": 62.03935849561612,
+  "difference": 0.00017987148754627924,
+  "elapsed_seconds": 251.236176,
+  "level": "L2",
+  "message": "two-resolution stationary dynamo verified; built-in records",
+  "milestone": "L2",
+  "numerical_allowance": 0.0005,
+  "records_version": "f0042fdec426",
+  "resolutions": [
+    {
+      "L": 32,
+      "N": 16,
+      "Rm": 62.039178624128574,
+      "actions": 146,
+      "adjoint_residual": 2.3954242406839974e-11,
+      "eigenvalue_condition": 1.5007605954304506,
+      "eigenvalue_error_estimate": 1.0115041552945598e-08,
+      "growth": 1e-05,
+      "growth_error_estimate": 3.035321876635003e-09,
+      "growth_slope": 0.30008002050679544,
+      "residual": 1.9985681278346358e-09
+    },
+    {
+      "L": 40,
+      "N": 20,
+      "Rm": 62.03935849561612,
+      "actions": 98,
+      "adjoint_residual": 1.579760530976468e-10,
+      "eigenvalue_condition": 1.5007586800482202,
+      "eigenvalue_error_estimate": 2.015274783334477e-07,
+      "growth": 1e-05,
+      "growth_error_estimate": 6.047369689001071e-08,
+      "growth_slope": 0.30007668130472426,
+      "residual": 4.013744098761382e-08
+    }
+  ],
+  "score": 30.0,
+  "solver_version": "sphere-induction-1.0",
+  "valid": true
+}

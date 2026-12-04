@@ -90,4 +90,3 @@ if __name__ == "__main__":
         rmm, _, _, _ = eval_rm_and_grad(s, cm, N_u, L_u, b0, bl0)
         fd = (rmp - rmm) / (2 * eps)
         print(f"idx={idx:2d}: analytic={grad[idx]:+.8f}, fd={fd:+.8f}, err={abs(grad[idx]-fd):.2e}")
-EOF

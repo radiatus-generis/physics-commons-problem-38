@@ -7,6 +7,7 @@ Submission package for **OpenPhysics-Bench Problem 38 (`spherical-dynamo-onset`)
 - **Submission artifact:** [`submission/flow.json`](submission/flow.json) (`format: "sphere-flow-v1"`)
 - **SHA-256 (`submission/flow.json`):** `1916109d22490407411708163681433fa228af3deb18a64a939be50f7b35d8a8`
 - **Verification receipt:** [`check_output.json`](check_output.json)
+- **Metric definition (`Rm_safe`):** Two-resolution benchmark value for stationary dynamo growth at `growth = 1e-5`, defined as `Rm_safe = Rm_worst + 0.0005`, where `Rm_worst = max(Rm(16,32), Rm(20,40))` and `0.0005` is the checker's numerical allowance. Previously verified at **L1** (`Rm_safe = 62.11255182402417`), now upgraded to **L2** (`Rm_safe = 62.03985849561612`, `score = 30.0`).
 - **Spectral truncation:** `N = 16`, `L = 16`, all azimuthal modes $m \le 16$ (9216 toroidal+poloidal coefficients)
 - **Evaluated magnetic resolutions:** $(N_B=16, L_B=32)$ and $(N_B=20, L_B=40)$
 - **Upstream OpenPhysics-Bench commit SHA:** `9874732f3a16e76baab16fe3891df479f0cc9353` (`OpenRSI-Foundation/openphysics-bench`)
@@ -35,14 +36,27 @@ Submission package for **OpenPhysics-Bench Problem 38 (`spherical-dynamo-onset`)
 
 Starting from an axisymmetric $m=0$ search (`AxiSolver`) and Dudley–James-inspired baselines, we performed adjoint-gradient L-BFGS-B optimization across progressively refined velocity truncations $(N, L, m_{\max})$ and magnetic grids $(N_B, L_B)$:
 
-| Stage / Checkpoint | $(N, L)$ | Active / Total DOF | `Rm_safe` | `Rm_worst` | Two-Res Diff | Score (`L1`) | Checkpoint SHA-256 |
+| Stage / Checkpoint | $(N, L)$ | Active / Total DOF | `Rm_safe` | `Rm_worst` | Two-Res Diff | Score | Checkpoint SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Stage 1–2 (`flow_L1_65.23.json`) | $(8, 5)$ | `368 / 560` | `65.23112299872255` | `65.23062299872255` | `1.381931e-04` | `26.460158263` | `0b1c22f2a0c5873b52806ab557d660ad7e43062591b1aa71794d309b332a4348` |
-| Stage 3 (`flow_L1_62.65.json`) | $(8, 6)$ | `576 / 768` | `62.64829000505003` | `62.64779000505003` | `1.784274e-05` | `29.338768454` | `403a49894ef831e680b5c0f758347143e3c1911dae47257035457bb1de87406c` |
-| Stage 4 (`flow_L1_62.116.json`) | $(10, 7)$ | `1020 / 1260` | `62.11687847823734` | `62.11637847823734` | `2.593489e-05` | `29.93103541` | `fca05e7c29183683e30443de0d8373ec313e4344472babc9bff30338911faebb` |
-| Stage 5–6 (`flow_L1_62.113.json`) | $(12, 8)$ | `1440 / 1920` ($m \le 4$) | `62.11346602302519` | `62.11296602302519` | `2.309293e-05` | `29.934838648` | `1059007dabb9657ad648348d6f7b9cd1cc8b12cd9d178923b188f8c99a4121fd` |
-| Stage 7 (`flow_L1_62.113.json`) | $(12, 8)$ | `1440 / 1920` ($m \le 4$) | `62.11255182402417` | `62.11205182402417` | `2.004578e-05` | `29.935857538` (`L1`) | `bbbf8e46cc60dd1d9f934ae278ace9062d36f621576f673adc407a1d573174a3` |
+| Stage 1–2 (`checkpoints/flow_L1_65.23.json`) | $(8, 5)$ | `368 / 560` | `65.23112299872255` | `65.23062299872255` | `1.381931e-04` | `26.460158263` (`L1`) | `0b1c22f2a0c5873b52806ab557d660ad7e43062591b1aa71794d309b332a4348` |
+| Stage 3 (`checkpoints/flow_L1_62.65.json`) | $(8, 6)$ | `576 / 768` | `62.64829000505003` | `62.64779000505003` | `1.784274e-05` | `29.338768454` (`L1`) | `403a49894ef831e680b5c0f758347143e3c1911dae47257035457bb1de87406c` |
+| Stage 4 (`checkpoints/flow_L1_62.116.json`) | $(10, 7)$ | `1020 / 1260` | `62.11687847823734` | `62.11637847823734` | `2.593489e-05` | `29.93103541` (`L1`) | `fca05e7c29183683e30443de0d8373ec313e4344472babc9bff30338911faebb` |
+| Stage 5 (`optimize_stage5.py`) | $(10, 7)$ | `1020 / 1260` ($m \le 4$) | — | — | — | — | Powell at `(10, 7)` on `(12, 18)` & `(14, 22)` |
+| Stage 6 (`checkpoints/flow_stage6_snapshot.json`) | $(12, 8)$ | `1440 / 1920` ($m \le 4$) | — | — | — | — | `1c60a93df47b216858f2ab1b796602970083e63a75904831237b08ecee7da7bc` |
+| Stage 6–7 (`checkpoints/flow_L1_62.113.json`) | $(12, 8)$ | `1440 / 1920` ($m \le 4$) | `62.11346602302519` | `62.11296602302519` | `2.309293e-05` | `29.934838648` (`L1`) | `1059007dabb9657ad648348d6f7b9cd1cc8b12cd9d178923b188f8c99a4121fd` |
+| Stage 7 (`checkpoints/flow_L1_62.11255.json`) | $(12, 8)$ | `1440 / 1920` ($m \le 4$) | `62.11255182402417` | `62.11205182402417` | `2.004578e-05` | `29.935857538` (`L1`) | `bbbf8e46cc60dd1d9f934ae278ace9062d36f621576f673adc407a1d573174a3` |
 | **Stage 8 (`submission/flow.json`)** | **$(16, 16)$** | **`9216 / 9216`** | **`62.03985849561612`** | **`62.03935849561612`** | **`1.798715e-04`** | **`30.0` (`L2`)** | **`1916109d22490407411708163681433fa228af3deb18a64a939be50f7b35d8a8`** |
+
+### Stage-by-Stage Generation Record & External Inputs
+
+- **External inputs & source cutoff:** Zero external flow coefficient datasets or pre-trained weights were used. All velocity coefficients were generated from scratch inside the Bullard–Gellman spectral basis (`solver.py`, `axi_solver.py`) using analytical Dudley–James-inspired seeding and internal optimization, with `OpenRSI-Foundation/openphysics-bench` (`spherical-dynamo-onset`, commit `9874732f3a16e76baab16fe3891df479f0cc9353`, `records_version: f0042fdec426`) used solely for `check.py` verification (run Dec 3–4, 2026).
+- **Stage 1–2 (`optimize_dynamo.py`):** Axisymmetric `m=0` search (`AxiSolver`) followed by 3D adjoint L-BFGS-B at `(8, 5)` -> `checkpoints/flow_L1_65.23.json`.
+- **Stage 3 (`optimize_stage3.py`):** Dipole-parity multi-start and `(8, 6)` refinement -> `checkpoints/flow_L1_62.65.json`.
+- **Stage 4 (`optimize_stage4.py`):** Expansion to `(10, 7)` with complex-eigenvalue tracking -> `checkpoints/flow_L1_62.116.json`.
+- **Stage 5 (`optimize_stage5.py`):** Powell optimization (`scipy.optimize.minimize(..., method="Powell")`) at `(N=10, L=7, m<=4)` on `(12, 18)` (with two `sigma=0.002` perturbations) followed by `(14, 22)` Powell polish.
+- **Stage 6 (`optimize_stage6_lbfgs.py`):** Spectral expansion from `(10, 7)` to `(N=12, L=8, m<=4)` with finite-difference L-BFGS-B (`eps=1e-6`) on `(12, 18)` and `(14, 22)` -> `checkpoints/flow_stage6_snapshot.json` / `checkpoints/flow_L1_62.113.json`.
+- **Stage 7 (`optimize_stage7_parallel.py`):** Parallel forward-difference L-BFGS-B continued from one starting flow (`flow.json`) across two search grids (`(12, 18)` and `(14, 22)`) -> `checkpoints/flow_L1_62.11255.json`.
+- **Stage 8 (`optimize_stage8_l2.py`):** Parallel adjoint-gradient L-BFGS-B (`Solver(16, 24)`) at `(12, 8)` unlocking all `m<=8` modes (Branch A: `checkpoints/cand_branchA_Rm62.050134_N12_L8.json`; Branch B: `-u` flow-reversal dual + `1e-3` `m>4` perturbation, `checkpoints/cand_branchB_Rm62.050150_N12_L8.json`), followed by Branch C spectral expansion to `(16, 16)` with L2 regularization (`reg=2e-4`) -> `checkpoints/cand_branchC_Rm62.039179_N16_L16.json`, exported to `submission/flow.json` and verified in `check_output.json` (`checkpoints/check_L2_best.json`).
 
 ## Repository Contents
 
@@ -53,15 +67,19 @@ Starting from an axisymmetric $m=0$ search (`AxiSolver`) and Dudley–James-insp
 - `optimize_dynamo.py`: Stage 1–2 axisymmetric seeding and initial 3D adjoint L-BFGS-B optimizer.
 - `optimize_stage3.py`: Dipole-parity multi-start and $(N=8, L=6)$ refinement.
 - `optimize_stage4.py`: Expansion to $(N=10, L=7)$ with complex-eigenvalue tracking.
-- `optimize_stage5.py`, `optimize_stage6_lbfgs.py`: Expansion and L-BFGS-B refinement at $(N=12, L=8, m \le 4)$.
-- `optimize_stage7_parallel.py`: Parallel multi-start / two-resolution adjoint L-BFGS-B polish to `Rm_safe = 62.11255182402417`.
+- `checkpoints/`: Intermediate stage flow checkpoints and `check.py` verification JSONs (`flow_L1_65.23.json` through `cand_branchC_Rm62.039179_N16_L16.json` and `check_*.json`).
+- `optimize_stage5.py`: Powell optimization at `(10, 7, m <= 4)` across `(12, 18)` and `(14, 22)`.
+- `optimize_stage6_lbfgs.py`: Expansion from `(10, 7)` to `(12, 8, m <= 4)` with finite-difference L-BFGS-B.
+- `optimize_stage7_parallel.py`: Parallel forward-difference L-BFGS-B continued from one starting flow across two search grids (`(12, 18)` and `(14, 22)`).
 - `optimize_stage8_l2.py`: Parallel $(N=12, L=8)$ full-$m$ / flow-reversal dual search + $(N=16, L=16)$ spectral expansion to verified `L2` (`Rm_safe = 62.03985849561612`).
 - `test_dj_baseline.py`, `test_grad.py`: Dudley–James baseline and analytical adjoint-gradient verification scripts.
-- `requirements.txt`: Pinned Python dependencies (`numpy==2.4.6`, `scipy==1.17.1`).
+- `requirements.txt`: Pinned Python dependencies (`numpy==2.4.6`, `scipy==1.17.1`), verified on **Python 3.12.3** (`>=3.12,<3.13`).
 
 ## Reproducibility & Verification
 
 ### 1. Environment Setup
+
+Tested with **Python 3.12.3** (`python3 >= 3.12, < 3.13`):
 
 ```bash
 python3 -m venv .venv
@@ -83,21 +101,33 @@ Quick schema validation against `check.py`:
 python3 -c "import sys; sys.path.insert(0, '/path/to/spherical-dynamo-onset/tests'); import check; c, N, L = check.parse('submission/flow.json'); print(N, L, len(c))"
 ```
 
-### 3. Run Solver & Optimization Scripts
+### 3. Stage the Checker, Run Optimization Stages, and Export `submission/flow.json`
+
+Stages 5–8 expect `check.py` (from OpenPhysics-Bench `spherical-dynamo-onset/tests/check.py`) and the working `flow.json` in the repository root (with intermediate outputs saved under `checkpoints/`):
 
 ```bash
+# Stage the official checker and starting flow for Stages 5-7
+cp /path/to/spherical-dynamo-onset/tests/check.py ./check.py
+cp checkpoints/flow_L1_62.116.json ./flow.json
+
 # Verify analytical adjoint gradient against finite differences
 python3 test_grad.py
 
-# Stage 1-2: Axisymmetric seeding + initial 3D L-BFGS-B optimization (writes flow.json)
-python3 optimize_dynamo.py
-
-# Subsequent refinement stages (each reads/updates flow.json in the repository root)
-python3 optimize_stage3.py
-python3 optimize_stage4.py
+# Stage 5: Powell optimization at (10, 7) (updates ./flow.json)
 python3 optimize_stage5.py
+
+# Stage 6: Expansion to (12, 8) with finite-difference L-BFGS-B (updates ./flow.json)
 python3 optimize_stage6_lbfgs.py
+
+# Stage 7: Parallel forward-difference L-BFGS-B across (12, 18) and (14, 22)
 python3 optimize_stage7_parallel.py
+
+# Stage 8: Full-m / flow-reversal dual + (16, 16) expansion to L2
+python3 optimize_stage8_l2.py
+
+# Export verified final flow and receipt to submission/
+cp checkpoints/cand_branchC_Rm62.039179_N16_L16.json submission/flow.json
+python3 check.py submission/flow.json > check_output.json
 ```
 
 ## Literature & Benchmark Citations
